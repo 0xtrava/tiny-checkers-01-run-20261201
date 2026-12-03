@@ -114,9 +114,9 @@ def think(b,s,legal,plies):
  if len(legal)==1:return legal[0]
  C[0]=0
  if len(T)>300000:T.clear()
- C[1]=8000 if plies<80 else 5000
+ C[1]=11000 if plies<80 else 7000
  best=None
- for d in range(1,13):
+ for d in range(1,15):
   try:
    srch(b,s,d,-10**9,10**9,0)
    e=T.get((bytes(x+2 for x in b),s,d))
