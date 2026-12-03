@@ -45,6 +45,7 @@ def gen(b,s):
     t=N[i][d]
     if t>=0 and not b[t]:m.append((i,t))
  return m
+assert len(gen([1]*12+[0]*8+[-1]*12,1))==7
 def ev(b):
  v=0
  for i,p in enumerate(b):
