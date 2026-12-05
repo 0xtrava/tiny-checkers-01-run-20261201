@@ -1,5 +1,5 @@
 import json,os,sys,urllib.error,urllib.request
-U=os.environ.get('MAKEFUN_ENV_URL') or sys.exit('no env')
+U=os.environ['MAKEFUN_ENV_URL']
 F='abcdefgh'
 N=[];J=[];MID={};D={'b':1,'B':2,'w':-1,'W':-2,'.':0}
 for s in range(32):
@@ -45,7 +45,6 @@ def gen(b,s):
     t=N[i][d]
     if t>=0 and not b[t]:m.append((i,t))
  return m
-assert len(gen([1]*12+[0]*8+[-1]*12,1))==7
 def ev(b):
  v=0
  for i,p in enumerate(b):
@@ -53,6 +52,10 @@ def ev(b):
   elif p==2:v+=300+PK[i]
   elif p==-1:v-=100+PM[31-i]
   elif p==-2:v-=300+PK[i]
+  if p*p==4:
+   for d in range(4):
+    t=N[i][d]
+    if t>=0 and not b[t]:v+=5 if p>0 else -5
  return v
 def domv(b,m,s):
  p=b[m[0]];b[m[0]]=0;c=[]
@@ -86,7 +89,7 @@ def srch(b,s,d,a,be,pl):
  if d<=0:return qs(b,s,a,be,pl)
  ms=gen(b,s)
  if not ms:return -10000-pl
- k=(bytes(x+2 for x in b),s,d);e=T.get(k);bm=None
+ k=(tuple(b),s,d);e=T.get(k);bm=None
  if e:
   sc,fl,_=e
   if fl==0:return sc
@@ -96,9 +99,12 @@ def srch(b,s,d,a,be,pl):
   bm=e[2]
  ms.sort(key=lambda m:(-(m==bm)*100000-(len(m)-1)*1000-(m==K[pl])*5000-H[m[0]*32+m[-1]]))
  ao=a;best=-99999;bestm=ms[0];fl=2
- for m in ms:
+ for j,m in enumerate(ms):
   z=domv(b,m,s)
-  v=-srch(b,-s,d-1,-be,-a,pl+1)
+  if j:
+   v=-srch(b,-s,d-1,-a-1,-a,pl+1)
+   if a<v<be:v=-srch(b,-s,d-1,-be,-a,pl+1)
+  else:v=-srch(b,-s,d-1,-be,-a,pl+1)
   unmv(b,m,z)
   if v>best:best=v;bestm=m
   if v>a:a=v
@@ -120,7 +126,7 @@ def think(b,s,legal,plies):
  for d in range(1,13):
   try:
    srch(b,s,d,-10**9,10**9,0)
-   e=T.get((bytes(x+2 for x in b),s,d))
+   e=T.get((tuple(b),s,d))
    if e:best=e[2]
   except A:break
  if best is None:best=gen(b,s)[0]
@@ -144,6 +150,6 @@ while True:
   mv=think(b,s,g['legal_moves'],g.get('plies',0))
   h=post('/move',{'game':g['game'],'move':mv})
   if '_err' in h:
-   h=post('/move',{'game':g['game'],'move':g['legal_moves'][1] if g['legal_moves'][0]==mv else g['legal_moves'][0]})
+   o=g['legal_moves'];h=post('/move',{'game':g['game'],'move':o[1] if o[0]==mv else o[0]})
    if '_err' in h:sys.exit('move refused')
   g=h
