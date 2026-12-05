@@ -49,9 +49,9 @@ def ev(b):
  v=0
  for i,p in enumerate(b):
   if p==1:v+=100+PM[i]
-  elif p==2:v+=300+PK[i]
+  elif p==2:v+=200+PK[i]
   elif p==-1:v-=100+PM[31-i]
-  elif p==-2:v-=300+PK[i]
+  elif p==-2:v-=200+PK[i]
   if p*p==4:
    for d in range(4):
     t=N[i][d]
